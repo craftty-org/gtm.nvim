@@ -4,6 +4,9 @@ Thanks for considering contributing to `gtm.nvim`. This is a friendly, hobby
 project: feedback and bug reports are welcome. The project is still young, so PRs
 are restricted for now — they will be unlocked after the first major (`v1`).
 
+This project follows the org-wide
+[Code of Conduct](https://github.com/craftty-org/.github/blob/main/CODE_OF_CONDUCT.md).
+
 The companion projects are [gtmd](https://github.com/craftty-org/gtmd) (the
 daemon this plugin talks to) and [gtm](https://github.com/craftty-org/gtm) (the
 TUI). If you are looking for the player itself, start there.
