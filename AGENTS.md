@@ -89,16 +89,19 @@ filtering; the picker section of `init.lua` supplies labels and the IPC calls.
 Keep destructive queue actions behind explicit subcommands (`queue remove`,
 `queue clear`) so selecting a row only plays it.
 
-`statusline.source` renders nothing until gtmd reports a playback source — see
-`PLAYBACK_SOURCE.md` in the gtm repo, alongside `REACTIVE_TOKENS.md` for the
-`reactive_theme` role sets.
+`statusline.source` renders nothing until gtmd reports a playback source.
+The `source` field comes from `PlaybackStarted`/`PlaybackStatus` in gtm-core's
+IPC, and the `reactive_theme` role set is defined in gtm-core's
+`src/shared/theme.rs` (see [gtmd](https://github.com/craftty-org/gtmd) and
+[gtm-core](https://github.com/craftty-org/gtm-core)).
 
 ## Colour ownership
 
-gtmd resolves the reactive colours, not the plugin: `REACTIVE_TOKENS.md` in the
-[gtm](https://github.com/craftty-org/gtm) repo defines a `reactive_theme` event
-carrying a resolved role→colour set for both polarities, so this plugin, the TUI
-and future clients agree.
+gtmd resolves the reactive colours, not the plugin: gtm-core's
+`shared::theme::ReactiveTheme` (see
+[gtm-core](https://github.com/craftty-org/gtm-core)) defines the versioned
+role→colour set for both polarities carried by the `reactive_theme` pulse event,
+so this plugin, the TUI and future clients agree.
 
 **The theme section derives no role.** It picks a polarity and maps roles onto
 highlight groups. There must be no second ramp again — two derivations is

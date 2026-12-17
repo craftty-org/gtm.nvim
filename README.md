@@ -5,7 +5,7 @@
 
 ![](./image.png)
 
-`gtm.nvim` is a (thin) client for [gtm(d)](https://github.com/craftty-org/gtm) that
+`gtm.nvim` is a (thin) client for [gtmd](https://github.com/craftty-org/gtmd) that
 brings playback control, statusline integration and reactive theming inside
 Neovim.
 
@@ -13,7 +13,7 @@ Small (~2kloc) and dependency free.
 
 ## Prerequisites
 
-- [gtm](https://gtmd.dev)
+- [gtmd](https://github.com/craftty-org/gtmd) (the gtm daemon)
 - Nerd Font (optional, but recommended)
 
 [See the gtm docs](https://gtmd.dev/nvim) for an exhaustive overview.

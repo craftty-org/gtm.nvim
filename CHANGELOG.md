@@ -12,6 +12,22 @@ This is free software released under the GPL-3.0 license.
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-17
+
+### Fixed
+
+- **Pulse `TrackInfo` decoding matches gtm-core's current field order.** The
+  positional decoder was missing fields added after `duration` (e.g.
+  `actual_duration`, `track_number`, cover/album ids), which shifted `hash` and
+  `favourite` to the wrong slots.
+- **Provider errors from the daemon are surfaced.** `provider_error` pulse
+  events are now reported through the plugin's `[gtm] 📻️` notification path.
+
+### Changed
+
+- Documentation updated for the daemon repo split (`gtmd` now lives in
+  `craftty-org/gtmd`; protocol/theme definitions live in `gtm-core`).
+
 ## [0.2.2] - 2026-10-22
 
 ### Fixed

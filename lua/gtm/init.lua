@@ -784,10 +784,29 @@ do
 	-- dies on its own has to come back without a Neovim restart.
 	local path, retry_timer, delay, watchdog, connected_at = nil, nil, 500, nil, 0
 
-	-- TrackInfo fields we read, in Rust declaration order. The tuple encoding drops
-	-- the names, so positions have to be re-keyed by hand; the remaining fields the
-	-- daemon sends past these are simply not read.
-	local TRACK_FIELDS = { "id", "path", "title", "artist", "album", "duration", "hash", "favourite" }
+	-- TrackInfo fields, in Rust declaration order. The tuple encoding drops the
+	-- names, so positions have to be re-keyed by hand. Keep in sync with
+	-- gtm-core's shared::track::TrackInfo.
+	local TRACK_FIELDS = {
+		"id",
+		"path",
+		"title",
+		"artist",
+		"album",
+		"duration",
+		"actual_duration",
+		"track_number",
+		"genre",
+		"year",
+		"bitrate",
+		"samplerate",
+		"hash",
+		"cover_path",
+		"album_id",
+		"favourite",
+		"artist_image",
+		"cover_url",
+	}
 
 	-- Field names per event, in variant declaration order. Tags not listed here
 	-- carry no fields. Everything absent from WANTED is TUI-only or telemetry.
@@ -800,6 +819,7 @@ do
 		-- Resolved role sets from a daemon new enough to send them. The two maps
 		-- arrive as MessagePack maps, which `vim.mpack` decodes into tables.
 		reactive_theme = { "ver", "dark", "light" },
+		provider_error = { "provider", "message" },
 	}
 
 	local WANTED = {
@@ -811,6 +831,7 @@ do
 		shuffle_changed = true,
 		repeat_mode_changed = true,
 		reactive_theme = true,
+		provider_error = true,
 		-- Not decoded for content, only liveness: a silent pulse stream is the
 		-- symptom of a daemon that is up but not serving.
 		heartbeat = true,
@@ -1030,8 +1051,21 @@ do
 			return
 		end
 		local ev = { event = name }
-		for i, field in ipairs(EVENT_FIELDS[name] or {}) do
-			ev[field] = unnil(raw[i + 1])
+		local fields = EVENT_FIELDS[name] or {}
+		if name == "reactive_theme" and raw[3] == nil and type(raw[2]) == "table" then
+			-- Real daemon wire: ReactiveTheme is a newtype tuple variant carrying
+			-- a struct, so rmp-serde (positional) emits [tag, [ver, dark, light]].
+			-- Accept the named-struct form too, and keep the legacy flat form below.
+			local inner = raw[2]
+			if inner.ver ~= nil or inner.dark ~= nil or inner.light ~= nil then
+				ev.ver, ev.dark, ev.light = unnil(inner.ver), unnil(inner.dark), unnil(inner.light)
+			else
+				ev.ver, ev.dark, ev.light = unnil(inner[1]), unnil(inner[2]), unnil(inner[3])
+			end
+		else
+			for i, field in ipairs(fields) do
+				ev[field] = unnil(raw[i + 1])
+			end
 		end
 		if type(ev.track) == "table" then
 			local t = {}
@@ -1332,7 +1366,7 @@ do
 		H.start("gtm: requirements")
 		local has_daemon = vim.fn.executable("gtmd") == 1
 		local found = "gtmd on $PATH (" .. vim.fn.exepath("gtmd") .. ")"
-		check(has_daemon, found, "gtmd is not on $PATH - install it from github.com/craftty-org/gtm", "error")
+		check(has_daemon, found, "gtmd is not on $PATH - install it from github.com/craftty-org/gtmd", "error")
 	end
 
 	local function daemon()
@@ -1555,6 +1589,10 @@ local HANDLERS = {
 		ipc.patch("repeat", lower(ev.mode))
 	end,
 	reactive_theme = theme.set_roles,
+	provider_error = function(ev)
+		local who = text(ev.provider) or "provider"
+		notify(who .. ": " .. (text(ev.message) or "error"), vim.log.levels.WARN)
+	end,
 }
 
 local function notify_status()

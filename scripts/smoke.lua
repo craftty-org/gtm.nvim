@@ -662,7 +662,8 @@ if push.client then
 			sel_fg = "#f2f2f6", line = "#5a4463",
 		})
 	end
-	-- Roles cross the wire as `#rrggbb` strings, so the fake daemon sends those.
+	-- Roles cross the wire as `#rrggbb` strings. Real daemon wire is a flat
+	-- tuple variant: [tag, ver, dark, light] (confirmed against gtm-core).
 	local function roles_frame()
 		local payload = "\x91\x94" .. fixstr("reactive_theme") .. string.char(1)
 			.. role_map("#0d0d12", "#e0e0e0", "#3b6ea5")

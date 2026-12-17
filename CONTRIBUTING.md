@@ -4,8 +4,9 @@ Thanks for considering contributing to `gtm.nvim`. This is a friendly, hobby
 project: feedback and bug reports are welcome. The project is still young, so PRs
 are restricted for now — they will be unlocked after the first major (`v1`).
 
-The companion project, [gtm](https://github.com/craftty-org/gtm), is the daemon and
-TUI this plugin talks to. If you are looking for the player itself, start there.
+The companion projects are [gtmd](https://github.com/craftty-org/gtmd) (the
+daemon this plugin talks to) and [gtm](https://github.com/craftty-org/gtm) (the
+TUI). If you are looking for the player itself, start there.
 
 ## Scope
 
@@ -21,12 +22,13 @@ TUI this plugin talks to. If you are looking for the player itself, start there.
 - **Reactive theming** — the editor tinted from a resolved role set gtmd pushes,
   on by default.
 
-Colours come from the daemon: `REACTIVE_TOKENS.md` in the
-[gtm](https://github.com/craftty-org/gtm) repo defines the `reactive_theme` event.
-**The theme section contains no colour maths** — it picks a polarity and maps
-roles onto highlight groups. Do not add a derivation; two of them is how two
-clients end up rendering the same track differently. A gtmd without role sets
-tints nothing, which is correct.
+Colours come from the daemon: gtm-core's `shared::theme::ReactiveTheme` (see
+[gtm-core](https://github.com/craftty-org/gtm-core)) defines the versioned
+role set carried by the `reactive_theme` pulse event. **The theme section
+contains no colour maths** — it picks a polarity and maps roles onto highlight
+groups. Do not add a derivation; two of them is how two clients end up rendering
+the same track differently. A gtmd without role sets tints nothing, which is
+correct.
 
 Browsing is in scope only as a `vim.ui.select` picker over an existing daemon
 command. Do not add a custom window, buffer, list, cover renderer or editing UI:
@@ -38,7 +40,7 @@ upstream should be fixed upstream.
 
 There is nothing to build. The plugin loads straight into Neovim.
 
-You need `gtmd` running — see [gtm's install instructions](https://github.com/craftty-org/gtm).
+You need `gtmd` running — see [gtmd's install instructions](https://github.com/craftty-org/gtmd).
 `gtm.nvim` does not start the daemon for you.
 
 ```lua
